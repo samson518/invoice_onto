@@ -22,8 +22,9 @@ export const useSessionStore = create<SessionState>((set) => ({
     set({ loading: true })
     try {
       const data = await fetchSessions()
-      set({ sessions: data })
-      return data
+      const filtered = data.filter((s) => !s.title?.includes("可疑"))
+      set({ sessions: filtered })
+      return filtered
     } finally {
       set({ loading: false })
     }

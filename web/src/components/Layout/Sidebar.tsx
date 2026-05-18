@@ -96,13 +96,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
                 fontSize: 16,
               }}
             >
-              AML
+              MKT
             </div>
             <Text
               strong
               style={{ color: config.sidebarText, fontSize: 15 }}
             >
-              反洗钱智能助手
+              市场分析助手
             </Text>
           </div>
           <Button

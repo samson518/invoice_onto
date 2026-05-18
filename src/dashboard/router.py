@@ -30,7 +30,7 @@ async def get_overview():
     """
     return {
         "message": "Dashboard API",
-        "note": "提供反洗钱案例数据支持"
+        "note": "提供市场分析数据支持"
     }
 
 

@@ -12,7 +12,7 @@ const { Sider, Content } = Layout
 export const AppLayout: React.FC = () => {
   const [collapsed, setCollapsed] = React.useState(false)
   const [initialized, setInitialized] = React.useState(false)
-  const [activeTab, setActiveTab] = React.useState("dashboard")
+  const [activeTab, setActiveTab] = React.useState("chat")
   const containerRef = useRef<HTMLDivElement>(null)
   
   const loadSessions = useSessionStore((s) => s.loadSessions)

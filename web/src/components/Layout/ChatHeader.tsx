@@ -31,7 +31,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   const fileCount = useMemo(() => extractFiles(messages).length, [messages])
 
   const currentSession = sessions.find((s) => s.id === sessionId)
-  const title = currentSession?.title ?? "反洗钱智能助手"
+  const title = currentSession?.title ?? "市场分析助手"
 
   const handleExport = () => {
     if (sessionId && currentSession) {

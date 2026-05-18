@@ -38,7 +38,7 @@ export default function Dashboard() {
       {/* 标题栏 + 折叠按钮 */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0 }}>
         <h1 style={{ fontSize: "18px", fontWeight: 600, margin: 0 }}>
-          反洗钱案例大屏 <span style={{ fontSize: "12px", fontWeight: 400, color: "#999" }}>{VERSION}</span>
+          市场分析大屏 <span style={{ fontSize: "12px", fontWeight: 400, color: "#999" }}>{VERSION}</span>
         </h1>
         <button
           onClick={() => setShowCharts(!showCharts)}
