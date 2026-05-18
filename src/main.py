@@ -10,7 +10,7 @@ from starlette.staticfiles import StaticFiles
 
 from agent import agent_router, shutdown as agent_shutdown, startup as agent_startup
 from agent.sandbox.routes import sandbox_router
-from dashboard import dashboard_router, init_db as init_dashboard_db
+
 from config import project_root
 
 logging.basicConfig(level=logging.INFO)
@@ -43,11 +43,6 @@ async def lifespan(_app: FastAPI):
     )
     try:
         await agent_startup(dsn)
-        # 初始化 dashboard 数据库连接
-        from agent.agent import _pool
-        if _pool:
-            init_dashboard_db(_pool)
-            logger.info("Dashboard DB initialized")
     except Exception as e:
         logger.warning("sandbox manager init skipped: %s", e)
 
@@ -82,7 +77,6 @@ if os.getenv("ENABLE_CORS") == "1":
 
 app.include_router(agent_router)
 app.include_router(sandbox_router)
-app.include_router(dashboard_router)
 
 WEB_DIST = f"{project_root}/web/dist"
 WEB_PUBLIC = f"{project_root}/web/public"
