@@ -1,0 +1,31 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+node_modules
+
+# Virtual environments
+.venv
+
+# IDE Config files
+.idea
+.vscode
+
+# Environment variables
+/.env
+
+# Local scripts
+start.sh
+
+# Temporary files
+a.txt
+
+# 工具临时文件
+.superpowers/
+.hermes/
+
+# 备份目录（agent_demo 仓库备份，不可上传）
+_backup/

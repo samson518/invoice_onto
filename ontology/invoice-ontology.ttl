@@ -1,0 +1,310 @@
+@prefix :        <http://invoice.onto/ontology#> .
+@prefix data:    <http://invoice.onto/data#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:     <http://purl.org/dc/terms/> .
+
+<http://invoice.onto/ontology>
+    a owl:Ontology ;
+    rdfs:label "发票本体"@zh ;
+    rdfs:label "Invoice Ontology"@en ;
+    dct:created "2026-05-16"^^xsd:date .
+
+
+# ============================================================
+# Classes
+# ============================================================
+
+:Invoice a owl:Class ;
+    rdfs:label "发票"@zh ;
+    rdfs:label "Invoice"@en ;
+    rdfs:comment "一张发票，包含销方、购方及若干行项目"@zh .
+
+:InvoiceLine a owl:Class ;
+    rdfs:label "发票行项目"@zh ;
+    rdfs:label "Invoice Line Item"@en ;
+    rdfs:comment "发票中的一行明细，记录具体货物/劳务的数量、单价、金额等"@zh .
+
+:Company a owl:Class ;
+    rdfs:label "公司"@zh ;
+    rdfs:label "Company"@en ;
+    rdfs:comment "发票中的销方或购方"@zh .
+
+
+# ============================================================
+# Object Properties
+# ============================================================
+
+:seller a owl:ObjectProperty ;
+    rdfs:label "销方"@zh ;
+    rdfs:label "Seller"@en ;
+    rdfs:domain :Invoice ;
+    rdfs:range :Company .
+
+:buyer a owl:ObjectProperty ;
+    rdfs:label "购方"@zh ;
+    rdfs:label "Buyer"@en ;
+    rdfs:domain :Invoice ;
+    rdfs:range :Company .
+
+:hasLineItem a owl:ObjectProperty ;
+    rdfs:label "包含行项目"@zh ;
+    rdfs:label "Has Line Item"@en ;
+    rdfs:domain :Invoice ;
+    rdfs:range :InvoiceLine .
+
+:belongsToInvoice a owl:ObjectProperty ;
+    rdfs:label "所属发票"@zh ;
+    rdfs:label "Belongs To Invoice"@en ;
+    rdfs:domain :InvoiceLine ;
+    rdfs:range :Invoice ;
+    owl:inverseOf :hasLineItem .
+
+
+# ============================================================
+# Data Properties — Invoice
+# ============================================================
+
+:invoiceNumber a owl:DatatypeProperty ;
+    rdfs:label "数电发票号码"@zh ;
+    rdfs:label "Invoice Number"@en ;
+    rdfs:domain :Invoice ;
+    rdfs:range xsd:string .
+
+:invoiceCode a owl:DatatypeProperty ;
+    rdfs:label "发票代码"@zh ;
+    rdfs:label "Invoice Code"@en ;
+    rdfs:domain :Invoice ;
+    rdfs:range xsd:string .
+
+:invoiceDate a owl:DatatypeProperty ;
+    rdfs:label "开票日期"@zh ;
+    rdfs:label "Invoice Date"@en ;
+    rdfs:domain :Invoice ;
+    rdfs:range xsd:dateTime .
+
+:taxCategoryCode a owl:DatatypeProperty ;
+    rdfs:label "税收分类编码"@zh ;
+    rdfs:label "Tax Category Code"@en ;
+    rdfs:domain :Invoice ;
+    rdfs:range xsd:string .
+
+:invoiceSource a owl:DatatypeProperty ;
+    rdfs:label "发票来源"@zh ;
+    rdfs:label "Invoice Source"@en ;
+    rdfs:domain :Invoice ;
+    rdfs:range xsd:string .
+
+:invoiceCategory a owl:DatatypeProperty ;
+    rdfs:label "发票票种"@zh ;
+    rdfs:label "Invoice Category"@en ;
+    rdfs:domain :Invoice ;
+    rdfs:range xsd:string .
+
+:invoiceStatus a owl:DatatypeProperty ;
+    rdfs:label "发票状态"@zh ;
+    rdfs:label "Invoice Status"@en ;
+    rdfs:domain :Invoice ;
+    rdfs:range xsd:string .
+
+:isPositive a owl:DatatypeProperty ;
+    rdfs:label "是否正数发票"@zh ;
+    rdfs:label "Is Positive Invoice"@en ;
+    rdfs:domain :Invoice ;
+    rdfs:range xsd:boolean .
+
+:riskLevel a owl:DatatypeProperty ;
+    rdfs:label "发票风险等级"@zh ;
+    rdfs:label "Invoice Risk Level"@en ;
+    rdfs:domain :Invoice ;
+    rdfs:range xsd:string .
+
+:issuer a owl:DatatypeProperty ;
+    rdfs:label "开票人"@zh ;
+    rdfs:label "Issuer"@en ;
+    rdfs:domain :Invoice ;
+    rdfs:range xsd:string .
+
+
+# ============================================================
+# Data Properties — InvoiceLine
+# ============================================================
+
+:lineNumber a owl:DatatypeProperty ;
+    rdfs:label "行号"@zh ;
+    rdfs:label "Line Number"@en ;
+    rdfs:domain :InvoiceLine ;
+    rdfs:range xsd:integer .
+
+:goodsName a owl:DatatypeProperty ;
+    rdfs:label "货物或应税劳务名称"@zh ;
+    rdfs:label "Goods or Taxable Service Name"@en ;
+    rdfs:domain :InvoiceLine ;
+    rdfs:range xsd:string .
+
+:specification a owl:DatatypeProperty ;
+    rdfs:label "规格型号"@zh ;
+    rdfs:label "Specification"@en ;
+    rdfs:domain :InvoiceLine ;
+    rdfs:range xsd:string .
+
+:unit a owl:DatatypeProperty ;
+    rdfs:label "单位"@zh ;
+    rdfs:label "Unit"@en ;
+    rdfs:domain :InvoiceLine ;
+    rdfs:range xsd:string .
+
+:quantity a owl:DatatypeProperty ;
+    rdfs:label "数量"@zh ;
+    rdfs:label "Quantity"@en ;
+    rdfs:domain :InvoiceLine ;
+    rdfs:range xsd:decimal .
+
+:unitPrice a owl:DatatypeProperty ;
+    rdfs:label "单价"@zh ;
+    rdfs:label "Unit Price"@en ;
+    rdfs:domain :InvoiceLine ;
+    rdfs:range xsd:decimal .
+
+:amount a owl:DatatypeProperty ;
+    rdfs:label "金额"@zh ;
+    rdfs:label "Amount"@en ;
+    rdfs:domain :InvoiceLine ;
+    rdfs:range xsd:decimal .
+
+:taxRate a owl:DatatypeProperty ;
+    rdfs:label "税率"@zh ;
+    rdfs:label "Tax Rate"@en ;
+    rdfs:domain :InvoiceLine ;
+    rdfs:range xsd:string .
+
+:taxAmount a owl:DatatypeProperty ;
+    rdfs:label "税额"@zh ;
+    rdfs:label "Tax Amount"@en ;
+    rdfs:domain :InvoiceLine ;
+    rdfs:range xsd:decimal .
+
+:totalAmount a owl:DatatypeProperty ;
+    rdfs:label "价税合计"@zh ;
+    rdfs:label "Total Amount (incl. tax)"@en ;
+    rdfs:domain :InvoiceLine ;
+    rdfs:range xsd:decimal .
+
+:bizType a owl:DatatypeProperty ;
+    rdfs:label "特定业务类型"@zh ;
+    rdfs:label "Specific Business Type"@en ;
+    rdfs:domain :InvoiceLine ;
+    rdfs:range xsd:string .
+
+
+# ============================================================
+# Data Properties — Company
+# ============================================================
+
+:taxId a owl:DatatypeProperty ;
+    rdfs:label "识别号"@zh ;
+    rdfs:label "Tax ID"@en ;
+    rdfs:domain :Company ;
+    rdfs:range xsd:string .
+
+:companyName a owl:DatatypeProperty ;
+    rdfs:label "公司名称"@zh ;
+    rdfs:label "Company Name"@en ;
+    rdfs:domain :Company ;
+    rdfs:range xsd:string .
+
+
+# ============================================================
+# Action Framework Classes
+# ============================================================
+
+:AnalysisAction a owl:Class ;
+    rdfs:label "分析动作"@zh ;
+    rdfs:label "Analysis Action"@en ;
+    rdfs:comment "一个可执行的数据分析动作，包含 SPARQL 查询、推理提示和输出图表类型"@zh .
+
+:ActionStep a owl:Class ;
+    rdfs:label "动作步骤"@zh ;
+    rdfs:label "Action Step"@en ;
+    rdfs:comment "多步 Action 中的单个步骤，可带独立的 SPARQL 查询和指令"@zh .
+
+
+# ============================================================
+# Action Framework Object Properties
+# ============================================================
+
+:hasStep a owl:ObjectProperty ;
+    rdfs:label "包含步骤"@zh ;
+    rdfs:label "Has Step"@en ;
+    rdfs:domain :AnalysisAction ;
+    rdfs:range :ActionStep .
+
+
+# ============================================================
+# Action Framework Data Properties
+# ============================================================
+
+:actionName a owl:DatatypeProperty ;
+    rdfs:label "动作名称"@zh ;
+    rdfs:label "Action Name"@en ;
+    rdfs:domain :AnalysisAction ;
+    rdfs:range xsd:string .
+
+:actionDescription a owl:DatatypeProperty ;
+    rdfs:label "动作描述"@zh ;
+    rdfs:label "Action Description"@en ;
+    rdfs:domain :AnalysisAction ;
+    rdfs:range xsd:string .
+
+:intentKeywords a owl:DatatypeProperty ;
+    rdfs:label "意图关键词"@zh ;
+    rdfs:label "Intent Keywords"@en ;
+    rdfs:domain :AnalysisAction ;
+    rdfs:range xsd:string .
+
+:sparqlQuery a owl:DatatypeProperty ;
+    rdfs:label "SPARQL 查询"@zh ;
+    rdfs:label "SPARQL Query"@en ;
+    rdfs:comment "Action 对应的 SPARQL 查询文本"@zh ;
+    rdfs:range xsd:string .
+
+:outputChartType a owl:DatatypeProperty ;
+    rdfs:label "输出图表类型"@zh ;
+    rdfs:label "Output Chart Type"@en ;
+    rdfs:comment "bar / pie / line / none"@zh ;
+    rdfs:range xsd:string .
+
+:reasoningPrompt a owl:DatatypeProperty ;
+    rdfs:label "推理提示词"@zh ;
+    rdfs:label "Reasoning Prompt"@en ;
+    rdfs:comment "给 LLM 的推理指引框架"@zh ;
+    rdfs:range xsd:string .
+
+:priority a owl:DatatypeProperty ;
+    rdfs:label "优先级"@zh ;
+    rdfs:label "Priority"@en ;
+    rdfs:comment "数值越大，匹配优先级越高"@zh ;
+    rdfs:range xsd:integer .
+
+:stepNumber a owl:DatatypeProperty ;
+    rdfs:label "步骤编号"@zh ;
+    rdfs:label "Step Number"@en ;
+    rdfs:domain :ActionStep ;
+    rdfs:range xsd:integer .
+
+:stepInstruction a owl:DatatypeProperty ;
+    rdfs:label "步骤指令"@zh ;
+    rdfs:label "Step Instruction"@en ;
+    rdfs:domain :ActionStep ;
+    rdfs:range xsd:string .
+
+:stepSparql a owl:DatatypeProperty ;
+    rdfs:label "步骤 SPARQL"@zh ;
+    rdfs:label "Step SPARQL"@en ;
+    rdfs:domain :ActionStep ;
+    rdfs:range xsd:string .
+
+
+

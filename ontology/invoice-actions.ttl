@@ -1,0 +1,185 @@
+@prefix :        <http://invoice.onto/ontology#> .
+@prefix data:    <http://invoice.onto/data#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+# ============================================================
+# 预置 AnalysisAction 实例
+# ============================================================
+
+# ===== Action 1: 供应商采购排名 + 饼图 =====
+data:action_supplier_ranking a :AnalysisAction ;
+    :actionName "供应商采购排名"@zh ;
+    :actionDescription "按购买方公司统计采购总金额降序排列，计算每家采购占比，生成排名表和饼图，识别头部客户集中度"@zh ;
+    :intentKeywords "排名,供应商,采购,top,统计,总额,金额,各公司,占比,百分比,谁最多,哪家"@zh ;
+    :sparqlQuery """PREFIX : <http://invoice.onto/ontology#>
+PREFIX data: <http://invoice.onto/data#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?companyName (SUM(xsd:decimal(?total)) AS ?purchaseTotal) (COUNT(DISTINCT ?inv) AS ?invCount) (COUNT(?line) AS ?lineCount)
+WHERE {
+  GRAPH <http://invoice.onto/data> {
+    ?inv a :Invoice ; :buyer ?buyer .
+    ?buyer :companyName ?companyName .
+    ?line :belongsToInvoice ?inv ; :totalAmount ?total .
+  }
+} GROUP BY ?companyName ORDER BY DESC(?purchaseTotal)""" ;
+    :outputChartType "pie" ;
+    :reasoningPrompt """1. 按采购总额降序排列所有公司
+2. 计算每家公司采购占比（该公司金额 / 所有公司总金额 × 100%）
+3. 标出头部客户（累计占比超过 50% 的公司群体）
+4. 分析供应商集中度风险：头部太集中意味着对少数客户依赖度过高
+5. 输出 Markdown 排名表格 + ECharts 饼图，饼图展示前 8 名，其余合并为"其他" """@zh ;
+    :priority 100 .
+
+
+# ===== Action 2: 红冲发票检测 =====
+data:action_red_invoice_detect a :AnalysisAction ;
+    :actionName "发票异常检测"@zh ;
+    :actionDescription "检测已红冲、负金额、负数量等异常发票行项目，按公司和状态汇总异常情况"@zh ;
+    :intentKeywords "红冲,异常,负数,作废,有问题,检查,风险,冲红,退回"@zh ;
+    :sparqlQuery """PREFIX : <http://invoice.onto/ontology#>
+PREFIX data: <http://invoice.onto/data#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?companyName ?status ?invNum ?unitName ?qty ?total
+WHERE {
+  GRAPH <http://invoice.onto/data> {
+    ?inv a :Invoice ; :invoiceNumber ?invNum ; :invoiceStatus ?status ; :buyer ?buyer .
+    ?buyer :companyName ?companyName .
+    ?line :belongsToInvoice ?inv ; :unit ?unitName ; :quantity ?qty ; :totalAmount ?total .
+    FILTER(?status != "正常" || xsd:decimal(?total) < 0 || xsd:decimal(?qty) < 0)
+  }
+} ORDER BY DESC(xsd:decimal(?total))""" ;
+    :outputChartType "bar" ;
+    :reasoningPrompt """1. 统计红冲（已红冲-全额）发票数量和涉及金额
+2. 列出所有负金额/负数量的行项目（可能是退货/纠错）
+3. 按公司维度汇总异常情况，识别问题集中客户
+4. 判断异常比例是否在正常范围（正常应 < 5%）
+5. 如异常比例过高，建议跟进相关客户了解原因"""@zh ;
+    :priority 90 .
+
+
+# ===== Action 3: 月度发票趋势 =====
+data:action_monthly_trend a :AnalysisAction ;
+    :actionName "月度发票趋势"@zh ;
+    :actionDescription "按月度统计所有发票数量、总金额、平均金额、峰值金额，分析整体业务趋势"@zh ;
+    :intentKeywords "趋势,月度,每月,增长,下降,变化,走势,整体,业务趋势"@zh ;
+    :sparqlQuery """PREFIX : <http://invoice.onto/ontology#>
+PREFIX data: <http://invoice.onto/data#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?month (COUNT(DISTINCT ?inv) AS ?invCount) (SUM(xsd:decimal(?total)) AS ?totalAmt) (AVG(xsd:decimal(?total)) AS ?avgAmt) (MIN(xsd:decimal(?total)) AS ?minAmt) (MAX(xsd:decimal(?total)) AS ?maxAmt)
+WHERE {
+  GRAPH <http://invoice.onto/data> {
+    ?inv a :Invoice ; :invoiceDate ?date .
+    ?line :belongsToInvoice ?inv ; :totalAmount ?total .
+  }
+  BIND(SUBSTR(STR(?date), 1, 7) AS ?month)
+} GROUP BY ?month ORDER BY ?month""" ;
+    :outputChartType "line" ;
+    :reasoningPrompt """1. 按月度汇总发票数量和金额，折线图展示
+2. 计算环比增长率（逐月对比）
+3. 标注金额峰值月份和低谷月份
+4. 分析是否存在季节性规律
+5. 总体趋势判断：增长期（持续上升）/ 平稳期（波动小）/ 收缩期（持续下降）
+6. 给出业务建议"""@zh ;
+    :priority 85 .
+
+
+# ===== Action 4: 单公司采购趋势 + 市场分析 =====
+data:action_company_trend a :AnalysisAction ;
+    :actionName "单公司采购趋势分析"@zh ;
+    :actionDescription "分析指定公司的时间维度采购变化趋势，按月汇总金额和发票数，识别增长/下降/季节性模式，输出市场趋势分析和具体业务建议"@zh ;
+    :intentKeywords "趋势,公司,某个,哪家,分析,采购变化,增长,下降,市场,建议,意见"@zh ;
+    :sparqlQuery """PREFIX : <http://invoice.onto/ontology#>
+PREFIX data: <http://invoice.onto/data#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?month (COUNT(DISTINCT ?inv) AS ?invCount) (SUM(xsd:decimal(?total)) AS ?monthlyTotal) (AVG(xsd:decimal(?total)) AS ?avgPerLine)
+WHERE {
+  GRAPH <http://invoice.onto/data> {
+    ?inv a :Invoice ; :invoiceDate ?date ; :buyer ?buyer .
+    ?buyer :companyName ?companyName .
+    ?line :belongsToInvoice ?inv ; :totalAmount ?total .
+    FILTER(?companyName = "COMPANY_NAME")
+  }
+  BIND(SUBSTR(STR(?date), 1, 7) AS ?month)
+} GROUP BY ?month ORDER BY ?month""" ;
+    :outputChartType "line" ;
+    :reasoningPrompt """基于该公司月度采购数据，从以下维度分析：
+
+## 量化分析
+1. 月度采购总额变化趋势（上升/下降/波动/平稳）
+2. 月均采购额和标准差（衡量波动程度）
+3. 环比增长率（逐月对比）
+4. 峰值月份和低谷月份
+5. 是否存在特定月份集中采购的模式（季节性）
+
+## 市场趋势与决策建议
+- 上升趋势：客户处于扩张期 → 建议签订长期框架合同，考虑给予价格优惠锁定份额
+- 下降趋势：客户预算缩减或供应商转移 → 主动联系了解原因，评估流失风险，及时挽留
+- 波动剧烈：按项目采购模式 → 了解采购周期规律，在大单签约窗口期积极跟进
+- 平稳趋势：关系稳定但缺乏增长 → 探索交叉销售或追加销售机会
+
+## 输出格式
+- Markdown 报告含趋势分析标题和关键指标汇总表（月均/环比/峰值/波动率）
+- ECharts 折线图展示月度趋势
+- 1-3 条具体可操作的业务建议"""@zh ;
+    :priority 80 ;
+    :hasStep data:step_company_select .
+
+data:step_company_select a :ActionStep ;
+    :stepNumber 1 ;
+    :stepInstruction "首先列出所有可用的公司名称供用户选择。执行以下 SPARQL 获取全量公司列表后，以清晰列表呈现给用户，等用户指定后再进行第二步趋势查询"@zh ;
+    :stepSparql """PREFIX : <http://invoice.onto/ontology#>
+PREFIX data: <http://invoice.onto/data#>
+SELECT DISTINCT ?name WHERE {
+  GRAPH <http://invoice.onto/data> { ?buyer a :Company ; :companyName ?name . }
+} ORDER BY ?name""" .
+
+
+# ===== Action 5: 整体汇总统计 =====
+data:action_overall_summary a :AnalysisAction ;
+    :actionName "整体汇总统计"@zh ;
+    :actionDescription "统计发票总数、总金额、涉及公司数、时间跨度等全景指标"@zh ;
+    :intentKeywords "总共,汇总,全景,概览,总计,全部,整体,概况,多少"@zh ;
+    :sparqlQuery """PREFIX : <http://invoice.onto/ontology#>
+PREFIX data: <http://invoice.onto/data#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT (COUNT(DISTINCT ?inv) AS ?totalInvoices) (COUNT(?line) AS ?totalLines) (SUM(xsd:decimal(?total)) AS ?totalAmount) (COUNT(DISTINCT ?buyer) AS ?totalBuyers) (MIN(?date) AS ?earliestDate) (MAX(?date) AS ?latestDate)
+WHERE {
+  GRAPH <http://invoice.onto/data> {
+    ?inv a :Invoice ; :invoiceDate ?date ; :buyer ?buyer .
+    ?line :belongsToInvoice ?inv ; :totalAmount ?total .
+  }
+}""" ;
+    :outputChartType "none" ;
+    :reasoningPrompt """1. 展示全景关键指标卡片
+2. 计算时间跨度天数
+3. 计算月均发票数
+4. 计算月均采购金额
+5. 分析数据覆盖面的完整度"""@zh ;
+    :priority 110 .
+
+
+# ===== Action 6: 大额发票 Top-N =====
+data:action_top_invoices a :AnalysisAction ;
+    :actionName "大额发票 Top-N"@zh ;
+    :actionDescription "找出采购金额最大的 N 笔发票行项目，列出公司、日期、金额等详情"@zh ;
+    :intentKeywords "大额,最大,最高,top,前,最多,最大金额"@zh ;
+    :sparqlQuery """PREFIX : <http://invoice.onto/ontology#>
+PREFIX data: <http://invoice.onto/data#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?invNum ?companyName ?date ?unitName ?qty ?totalAmount
+WHERE {
+  GRAPH <http://invoice.onto/data> {
+    ?inv a :Invoice ; :invoiceNumber ?invNum ; :invoiceDate ?date ; :buyer ?buyer .
+    ?buyer :companyName ?companyName .
+    ?line :belongsToInvoice ?inv ; :totalAmount ?totalAmount ; :unit ?unitName ; :quantity ?qty .
+  }
+} ORDER BY DESC(xsd:decimal(?totalAmount)) LIMIT 10""" ;
+    :outputChartType "bar" ;
+    :reasoningPrompt """1. 列出采购金额最大的 10 笔行项目
+2. 标注每笔来自哪个公司和日期
+3. 分析大额采购集中在哪些公司
+4. 大额项目是否合理（重点关注异常高价）"""@zh ;
+    :priority 70 .

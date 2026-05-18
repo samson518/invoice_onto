@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -oP \"ToolMessage\\\\\\(content=\\\\\"[^\\\\\"]{0,500}\\\\\"\" /root/agent_demo/a.txt)",
+      "Bash(grep -oP \"ToolMessage\\\\\\(content=\\\\\"[^\\\\\"]{0,800}\\\\\"\" /root/agent_demo/a.txt)",
+      "Bash(grep -oP \"ToolMessage\\\\\\(content='[^']{0,800}'\" /root/agent_demo/a.txt)",
+      "Bash(curl -sf --connect-timeout 3 --max-time 10 -H 'Authorization: Bearer 37799b7d74caffd43c2818fbf47177e875c90d4c73f6628efc32d99f9bda712c' -H 'Content-Type: application/json' -d '{\"path\":\"/\"}' http://127.0.0.1:20927/ls)",
+      "Bash(curl -sf --connect-timeout 3 -H 'Authorization: Bearer 37799b7d74caffd43c2818fbf47177e875c90d4c73f6628efc32d99f9bda712c' -H 'Content-Type: application/json' -d '{\"path\":\"/workspace\"}' http://127.0.0.1:20927/ls)",
+      "Bash(curl -sf --connect-timeout 3 -H 'Authorization: Bearer 37799b7d74caffd43c2818fbf47177e875c90d4c73f6628efc32d99f9bda712c' -H 'Content-Type: application/json' -d '{\"command\":\"pwd && ls -la\"}' http://127.0.0.1:20927/execute)",
+      "Bash(curl -sf --connect-timeout 3 -H 'Authorization: Bearer 37799b7d74caffd43c2818fbf47177e875c90d4c73f6628efc32d99f9bda712c' -H 'Content-Type: application/json' -d '{\"command\":\"ls -la / && echo --- && ls -la /workspace/ && echo --- && ls -la /workspace/workspace/\"}' http://127.0.0.1:20927/execute)",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\(d['output']\\)\")",
+      "Bash(curl -sf --connect-timeout 3 -H 'Authorization: Bearer 37799b7d74caffd43c2818fbf47177e875c90d4c73f6628efc32d99f9bda712c' -H 'Content-Type: application/json' -d '{\"command\":\"python3 aml_analysis.py 2>&1 | head -5\"}' http://127.0.0.1:20927/execute)",
+      "Bash(curl -sf --connect-timeout 3 -H 'Authorization: Bearer 37799b7d74caffd43c2818fbf47177e875c90d4c73f6628efc32d99f9bda712c' -H 'Content-Type: application/json' -d '{\"command\":\"echo WORKSPACE=$SANDBOX_WORKSPACE_DIR && echo PWD=$\\(pwd\\)\"}' http://127.0.0.1:20927/execute)",
+      "Bash(python3 -c \"import sys,json; print\\(json.load\\(sys.stdin\\)['output']\\)\")",
+      "Bash(curl -sf --connect-timeout 3 -H 'Authorization: Bearer 37799b7d74caffd43c2818fbf47177e875c90d4c73f6628efc32d99f9bda712c' -H 'Content-Type: application/json' -d '{\"path\":\"/\"}' http://127.0.0.1:20927/ls)",
+      "Bash(curl -sf --connect-timeout 3 -H 'Authorization: Bearer 37799b7d74caffd43c2818fbf47177e875c90d4c73f6628efc32d99f9bda712c' -H 'Content-Type: application/json' -d '{\"command\":\"ls -la /\"}' http://127.0.0.1:20927/execute)",
+      "Bash(curl -sf --connect-timeout 3 -H 'Authorization: Bearer 37799b7d74caffd43c2818fbf47177e875c90d4c73f6628efc32d99f9bda712c' -H 'Content-Type: application/json' -d '{\"command\":\"ls -la /workspace/\"}' http://127.0.0.1:20927/execute)",
+      "Bash(curl -sf --connect-timeout 3 -H 'Authorization: Bearer 37799b7d74caffd43c2818fbf47177e875c90d4c73f6628efc32d99f9bda712c' -H 'Content-Type: application/json' -d '{\"command\":\"ls -la /workspace/workspace/\"}' http://127.0.0.1:20927/execute)",
+      "Bash(python -m pytest tests/unit/test_sandbox_agent.py -v)",
+      "Bash(python scripts/aml_test_data/generate_aml_data.py)",
+      "Read(//tmp/**)",
+      "Read(//root/.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/brainstorming/**)",
+      "Bash(bash /root/.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/brainstorming/scripts/start-server.sh --project-dir /root/agent_demo --host 0.0.0.0 --url-host localhost)",
+      "Bash(python -m pytest tests/*.py -v)",
+      "Bash(python -c \"from langchain_core.messages import AIMessageChunk, ToolMessage; print\\('AIMessageChunk MRO:', [c.__name__ for c in AIMessageChunk.__mro__]\\); print\\('OK'\\)\")"
+    ]
+  }
+}

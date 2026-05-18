@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent 验证 Demo</title>
+  <link rel="icon" href="/static/favicon.ico">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <h1>Agent 验证 Demo</h1>
+      <div class="subtitle">反洗钱业务智能助手</div>
+    </div>
+    <button class="btn-icon" id="clear-btn" title="清空对话">清空对话</button>
+  </header>
+
+  <div id="messages">
+    <div class="welcome" id="welcome">
+      <div class="welcome-icon">&#9672;</div>
+      <h2>开始对话</h2>
+      <p>在下方输入框中发送消息，验证 Agent 的流式对话能力</p>
+    </div>
+  </div>
+
+  <div id="input-area">
+    <div class="input-row">
+      <textarea id="msg-input" placeholder="输入消息..." rows="1"></textarea>
+      <button id="send-btn">发送</button>
+    </div>
+  </div>
+</div>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+services:
+  #对象存储服务
+  rustfs:
+    image: rustfs/rustfs
+    container_name: rustfs
+    ports:
+      - "9000:9000" #api 端口
+      - "9001:9001" #控制端口
+    volumes:
+      - rustfs_store:/data
+    environment:
+      RUSTFS_CONSOLE_ENABLE: true
+      RUSTFS_ACCESS_KEY: admin
+      RUSTFS_SECRET_KEY: password123
+    networks:
+      - agent-networks
+    restart: always
+  
+  postgres:
+    image: postgres
+    container_name: postgres
+    ports:
+      - "5432:5432"
+    networks:
+      - agent-networks
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    environment:
+      POSTGRES_PASSWORD: mypostgrespwd
+      POSTGRES_USER: myuser
+      POSTGRES_DB: agent_demo
+      PGDATA: /var/lib/postgresql/18/docker
+    depends_on:
+      - rustfs
+    restart: always
+
+networks:
+ agent-networks:
+  name: agent-networks
+  driver: bridge
+
+volumes:
+  rustfs_store:
+  piston_data:
+  postgres_data:
+    driver: local
+
